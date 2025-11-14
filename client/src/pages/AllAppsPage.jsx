@@ -7,14 +7,22 @@ import { useEffect } from "react";
 const AllAppsPage = () => {
   const [apps, setApps] = useState([]);
   const [totalApps, setTotalApps] = useState(0);
+  const [totalPage, setTotalPage] = useState(0);
+  const [currentPage, setCurrentPage] = useState(0);
+  const limit = 10;
   useEffect(() => {
-    fetch(`http://localhost:5000/apps?limit=10&skip=10`)
+    fetch(
+      `http://localhost:5000/apps?limit=${limit}&skip=${currentPage * limit}`
+    )
       .then((res) => res.json())
       .then((data) => {
         setApps(data.apps);
         setTotalApps(data.total);
+        const page = Math.ceil(data.total / limit);
+        setTotalPage(page);
       });
-  }, []);
+  }, [currentPage]);
+  console.log(currentPage);
   return (
     <div>
       <title>All Apps | Hero Apps</title>
@@ -88,6 +96,32 @@ const AllAppsPage = () => {
           )}
         </div>
       </>
+      <div className="flex flex-wrap py-10 gap-3 justify-center">
+        {currentPage > 0 && (
+          <button
+            onClick={() => setCurrentPage(currentPage - 1)}
+            className="btn"
+          >
+            prev
+          </button>
+        )}
+        {[...Array(totalPage).keys()].map((page) => (
+          <button
+            onClick={() => setCurrentPage(page)}
+            className={`btn ${page === currentPage && "btn-primary"}`}
+          >
+            {page + 1}
+          </button>
+        ))}
+        {currentPage < totalPage - 1 && (
+          <button
+            onClick={() => setCurrentPage(currentPage + 1)}
+            className="btn"
+          >
+            next
+          </button>
+        )}
+      </div>
     </div>
   );
 };
