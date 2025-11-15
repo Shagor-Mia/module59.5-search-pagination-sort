@@ -17,7 +17,10 @@ const router = createBrowserRouter([
       {
         path: "",
         element: <Home></Home>,
-        loader: () => fetch("http://localhost:5000/apps"),
+        loader: () =>
+          fetch("http://localhost:5000/apps")
+            .then((res) => res.json())
+            .then((data) => data.apps),
       },
       {
         path: "/apps",

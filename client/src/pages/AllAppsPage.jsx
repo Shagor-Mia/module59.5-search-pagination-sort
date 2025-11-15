@@ -9,10 +9,14 @@ const AllAppsPage = () => {
   const [totalApps, setTotalApps] = useState(0);
   const [totalPage, setTotalPage] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
+  const [sort, setSort] = useState("size");
+  const [order, setOrder] = useState("");
   const limit = 10;
   useEffect(() => {
     fetch(
-      `http://localhost:5000/apps?limit=${limit}&skip=${currentPage * limit}`
+      `http://localhost:5000/apps?limit=${limit}&skip=${
+        currentPage * limit
+      }&sort=${sort}&order=${order}`
     )
       .then((res) => res.json())
       .then((data) => {
@@ -21,8 +25,15 @@ const AllAppsPage = () => {
         const page = Math.ceil(data.total / limit);
         setTotalPage(page);
       });
-  }, [currentPage]);
+  }, [currentPage, order, sort]);
   console.log(currentPage);
+
+  const handleSort = (e) => {
+    const sortText = e.target.value;
+    console.log(sortText);
+    setSort(sortText.split("-")[0]);
+    setOrder(sortText.split("-")[1]);
+  };
   return (
     <div>
       <title>All Apps | Hero Apps</title>
@@ -67,7 +78,7 @@ const AllAppsPage = () => {
         </form>
 
         <div className="">
-          <select className="select bg-white">
+          <select onChange={handleSort} className="select bg-white">
             <option selected disabled={true}>
               Sort by <span className="text-xs">R / S / D</span>
             </option>
